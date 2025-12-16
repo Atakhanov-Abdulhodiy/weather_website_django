@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}API Documentation{% endblock %}
+
+{% block content %}
+<section class="docs-wrapper light-section">
+    <div class="container">
+
+        <!-- HEADER -->
+        <header class="docs-header glass-header">
+            <h1 class="docs-header-title">Weather Auth API</h1>
+            <p class="docs-header-subtitle">
+                Secure weather API built with Django, Django REST Framework and JWT authentication.
+            </p>
+        </header>
+
+        <!-- AUTH -->
+        <section class="docs-card glass-card light-card">
+            <h2 class="docs-section-title">Authentication</h2>
+            <p>
+                This project uses <strong>JWT authentication (SimpleJWT)</strong>.
+                Authentication is required for all weather-related API endpoints.
+            </p>
+
+            <div class="docs-endpoint">
+                <span class="method post light-method">POST</span>
+                <code>/api/auth/signup/</code>
+            </div>
+            <pre class="docs-code light-code">
+{
+  "username": "john_doe",
+  "email": "john@mail.com",
+  "password": "strongpassword"
+}
+            </pre>
+
+            <div class="docs-endpoint">
+                <span class="method post light-method">POST</span>
+                <code>/api/auth/login/</code>
+            </div>
+            <pre class="docs-code light-code">
+{
+  "username": "john_doe",
+  "password": "strongpassword"
+}
+            </pre>
+
+            <div class="docs-endpoint">
+                <span class="method post light-method">POST</span>
+                <code>/api/auth/refresh/</code>
+            </div>
+            <pre class="docs-code light-code">
+{
+  "refresh": "REFRESH_TOKEN"
+}
+            </pre>
+
+            <p class="docs-note">
+                Use the access token in request headers:
+            </p>
+            <pre class="docs-code light-code">
+Authorization: Bearer ACCESS_TOKEN
+            </pre>
+        </section>
+
+        <!-- WEATHER -->
+        <section class="docs-card glass-card light-card">
+            <h2 class="docs-section-title">Current Weather</h2>
+
+            <div class="docs-endpoint">
+                <span class="method get light-method">GET</span>
+                <code>/api/weather/&lt;city&gt;/</code>
+            </div>
+
+            <h4>Query Parameters</h4>
+            <ul class="docs-list">
+                <li><strong>unit</strong> → metric | imperial</li>
+                <li><strong>lang</strong> → en | ru | uz</li>
+                <li><strong>simple</strong> → true | false</li>
+                <li><strong>include_wind</strong> → true | false</li>
+            </ul>
+
+            <h4>Example</h4>
+            <pre class="docs-code light-code">
+GET /api/weather/Tashkent/?unit=metric&lang=en
+            </pre>
+
+            <h4>Response</h4>
+            <pre class="docs-code light-code">
+{
+  "city": "Tashkent",
+  "temperature": 22.4,
+  "humidity": 55,
+  "wind_speed": 3.6,
+  "description": "clear sky"
+}
+            </pre>
+        </section>
+
+        <!-- FORECAST -->
+        <section class="docs-card glass-card light-card">
+            <h2 class="docs-section-title">Forecast</h2>
+
+            <div class="docs-endpoint">
+                <span class="method get light-method">GET</span>
+                <code>/weather/forecast/&lt;city&gt;/</code>
+            </div>
+
+            <p>
+                Displays short-term weather forecast for the selected city.
+                Requires user authentication.
+            </p>
+        </section>
+
+        <!-- COMPARE -->
+        <section class="docs-card glass-card light-card">
+            <h2 class="docs-section-title">Compare Cities</h2>
+
+            <div class="docs-endpoint">
+                <span class="method get light-method">GET</span>
+                <code>/weather/compare/&lt;city1&gt;/&lt;city2&gt;/</code>
+            </div>
+
+            <pre class="docs-code light-code">
+GET /weather/compare/Tashkent/London/
+            </pre>
+
+            <p>
+                Compares weather data between two cities and saves both searches
+                to the authenticated user's history.
+            </p>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="docs-card glass-card light-card">
+            <h2 class="docs-section-title">Weather Search History</h2>
+
+            <div class="docs-endpoint">
+                <span class="method get light-method">GET</span>
+                <code>/weather/history/</code>
+            </div>
+
+            <p>
+                Shows the latest weather searches performed by the logged-in user.
+            </p>
+
+            <ul class="docs-list">
+                <li>City name</li>
+                <li>Temperature</li>
+                <li>Date & time</li>
+            </ul>
+        </section>
+
+        <!-- ERRORS -->
+        <section class="docs-card glass-card light-card">
+            <h2 class="docs-section-title">Error Handling</h2>
+
+            <h4>Invalid city</h4>
+            <pre class="docs-code light-code">
+{
+  "error": "City not found"
+}
+            </pre>
+
+            <h4>Unauthorized</h4>
+            <pre class="docs-code light-code">
+{
+  "detail": "Authentication credentials were not provided."
+}
+            </pre>
+        </section>
+
+        <!-- FOOTER NOTE -->
+        <section class="docs-card docs-footer glass-card light-card">
+            <h2 class="docs-section-title">Project Notes</h2>
+            <ul class="docs-list">
+                <li>Authentication is handled using SimpleJWT.</li>
+                <li>No custom JWT or refresh token models are used.</li>
+                <li>User sessions are managed by Django authentication.</li>
+                <li>Weather data is provided by OpenWeatherMap API.</li>
+            </ul>
+        </section>
+
+    </div>
+</section>
+{% endblock %}

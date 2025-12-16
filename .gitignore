@@ -1,0 +1,31 @@
+# Virtual Muhit (Virtual Environment)
+# "venv" yoki "env" kabi nomlar bilan yaratilgan barcha virtual muhit jildlarini e'tiborsiz qoldiradi.
+venv/
+env/
+
+# Konfiguratsiya va Maxfiy Fayllar
+# Environment variables (.env) - SECRET_KEY, API kalitlari va boshqa maxfiy ma'lumotlar saqlanadi.
+# XAVFSIZLIK UCHUN YUKLANMASLIGI SHART.
+.env
+*.env
+
+# Python Taramalari va Kesh Fayllari
+__pycache__/
+*.pyc
+*.pyo
+
+# Django Ma'lumotlar Bazasini Kesh Fayli
+db.sqlite3
+
+# IDE (Integrated Development Environment) Fayllari
+.idea/      # PyCharm/IntelliJ
+.vscode/    # VS Code
+
+# Django Maxsus Jildlari (Deploymentda generatsiya qilinadiganlar)
+/staticfiles/ # Yig'ilgan statik fayllar (collectstatic natijasi)
+/static_root/
+/media/       # Foydalanuvchilar yuklagan media fayllar
+
+# Operatsion Tizimga Xos Fayllar
+.DS_Store # macOS
+Thumbs.db # Windows

@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Weather Auth API{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-theme">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar glass-nav">
+    <div class="container">
+        <a href="{% url 'weather_search' %}" class="nav-brand">
+            <span class="brand-text">WeatherAPP</span>
+        </a>
+
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="nav-menu">
+            {% if request.user.is_authenticated %}
+                <!-- AUTHENTICATED LINKS -->
+                <a href="{% url 'weather_search' %}" class="nav-link">Weather</a>
+                <a href="{% url 'weather_forecast' city='Tashkent' %}" class="nav-link">Forecast</a>
+                <a href="{% url 'weather_compare' city1='Tashkent' city2='London' %}" class="nav-link">Compare</a>
+                <a href="{% url 'weather_history' %}" class="nav-link">History</a>
+                <a href="{% url 'api_docs' %}" class="nav-link">Docs</a>
+                <a href="{% url 'logout' %}" class="nav-link logout-btn">Logout</a>
+
+            {% else %}
+                <!-- GUEST LINKS -->
+                <a href="{% url 'login' %}" class="nav-link">Login</a>
+                <a href="{% url 'signup' %}" class="nav-link">Sign Up</a>
+                <a href="{% url 'api_docs' %}" class="nav-link">Docs</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- ================= MESSAGES ================= -->
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} glass-alert">
+            <span class="alert-icon">{% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}✕{% else %}ℹ️{% endif %}</span>
+            <span class="alert-text">{{ message }}</span>
+            <button class="alert-close" aria-label="Close">×</button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ================= CONTENT ================= -->
+<main class="main-content light-bg">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer glass-footer">
+    <div class="container">
+        <p>&copy; 2025 WeatherAuth — Powered by OpenWeatherMapAPI</p>
+    </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

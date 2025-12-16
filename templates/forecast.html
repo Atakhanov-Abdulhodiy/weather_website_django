@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Weather Forecast - {{ city }}{% endblock %}
+
+{% block content %}
+<div class="container forecast-container light-section">
+    <div class="forecast-header glass-header">
+        <a href="{% url 'weather_search' %}" class="back-link">
+            <span>←</span> Back to Search
+        </a>
+        <h1 class="page-title">5-Day Weather Forecast</h1>
+        {% if forecast %}
+            <p class="page-subtitle">{{ forecast.city }}, {{ forecast.country }}</p>
+        {% endif %}
+    </div>
+
+    {% if error %}
+    <div class="error-message glass-alert error-alert">
+        <span class="error-icon">!</span>
+        <p>{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if forecast %}
+    <div class="forecast-grid">
+        {% for day in forecast.forecasts %}
+        <div class="forecast-card fade-in glass-card light-card" style="animation-delay: {{ forloop.counter0 }}00ms;">
+            <div class="forecast-date">
+                <h3>{{ day.day }}</h3>
+                <p>{{ day.date }}</p>
+            </div>
+
+            <img
+                src="http://openweathermap.org/img/wn/{{ day.icon }}@2x.png"
+                alt="{{ day.description }}"
+                class="forecast-icon"
+            >
+
+            <div class="forecast-temp">
+                <span class="temp-main">{{ day.temperature }}{{ unit_symbol }}</span>
+                <div class="temp-range">
+                    <span class="temp-min">↓{{ day.temp_min }}°</span>
+                    <span class="temp-max">↑{{ day.temp_max }}°</span>
+                </div>
+            </div>
+
+            <p class="forecast-description">{{ day.description }}</p>
+
+            <div class="forecast-details">
+                <div class="forecast-detail-item">
+                    <span>{{ day.humidity }}%</span>
+                </div>
+                <div class="forecast-detail-item">
+                    <span>{{ day.wind_speed }} m/s</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

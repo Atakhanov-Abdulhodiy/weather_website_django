@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Weather Search{% endblock %}
+
+{% block content %}
+<div class="container weather-container light-section">
+    <div class="search-section">
+        <div class="search-header glass-header">
+            <h1 class="page-title">Weather Search</h1>
+            <p class="page-subtitle">Search for current weather in any city worldwide</p>
+        </div>
+
+        <form id="weatherSearchForm" class="search-form glass-form">
+            <div class="search-input-group">
+                <input
+                    type="text"
+                    id="cityInput"
+                    placeholder="Enter city name"
+                    class="search-input light-input"
+                    value="{{ searched_city }}"
+                    required
+                    autofocus
+                >
+                <button type="submit" class="btn btn-primary light-btn btn-search">
+                    Search
+                </button>
+            </div>
+
+            <div class="search-filters">
+                <div class="filter-group">
+                    <label for="unitSelect">Temperature Unit</label>
+                    <select id="unitSelect" class="filter-select light-select">
+                        <option value="metric" {% if unit == 'metric' %}selected{% endif %}>Celsius (°C)</option>
+                        <option value="imperial" {% if unit == 'imperial' %}selected{% endif %}>Fahrenheit (°F)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="langSelect">Language</label>
+                    <select id="langSelect" class="filter-select light-select">
+                        <option value="en">English</option>
+                        <option value="ru">Русский</option>
+                        <option value="uz">O'zbek</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                    </select>
+                </div>
+
+                <div class="filter-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="simpleCheck" {% if simple %}checked{% endif %}>
+                        <span class="checkbox-text">Simple View</span>
+                    </label>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="windCheck" {% if include_wind %}checked{% endif %}>
+                        <span class="checkbox-text">Include Wind Data</span>
+                    </label>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if error %}
+    <div class="error-message glass-alert error-alert">
+        <span class="error-icon">!</span>
+        <p>{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if weather %}
+    <div class="weather-result fade-in">
+        <div class="weather-card glass-card light-card">
+            <div class="weather-header">
+                <div class="weather-location">
+                    <h2>{{ weather.city }}, {{ weather.country }}</h2>
+                    <p class="weather-time">{{ weather.description }}</p>
+                </div>
+                <img
+                    src="http://openweathermap.org/img/wn/{{ weather.icon }}@4x.png"
+                    alt="{{ weather.description }}"
+                    class="weather-icon-img"
+                >
+            </div>
+
+            <div class="weather-main">
+                <div class="temperature-display">
+                    <span class="temperature">{{ weather.temperature }}</span>
+                    <span class="temperature-unit">{{ unit_symbol }}</span>
+                </div>
+                <div class="feels-like">
+                    Feels like {{ weather.feels_like }}{{ unit_symbol }}
+                </div>
+            </div>
+
+            {% if not simple %}
+            <div class="weather-details">
+                <div class="detail-card light-detail">
+                    <div class="detail-content">
+                        <span class="detail-label">Humidity</span>
+                        <span class="detail-value">{{ weather.humidity }}%</span>
+                    </div>
+                </div>
+
+                {% if include_wind %}
+                <div class="detail-card light-detail">
+                    <div class="detail-content">
+                        <span class="detail-label">Wind Speed</span>
+                        <span class="detail-value">{{ weather.wind_speed }} m/s</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="detail-card light-detail">
+                    <div class="detail-content">
+                        <span class="detail-label">Min / Max</span>
+                        <span class="detail-value">{{ weather.temp_min }}° / {{ weather.temp_max }}°</span>
+                    </div>
+                </div>
+
+                <div class="detail-card light-detail">
+                    <div class="detail-content">
+                        <span class="detail-label">Pressure</span>
+                        <span class="detail-value">{{ weather.pressure }} hPa</span>
+                    </div>
+                </div>
+
+                <div class="detail-card light-detail">
+                    <div class="detail-content">
+                        <span class="detail-label">Cloudiness</span>
+                        <span class="detail-value">{{ weather.clouds }}%</span>
+                    </div>
+                </div>
+
+                <div class="detail-card light-detail">
+                    <div class="detail-content">
+                        <span class="detail-label">Visibility</span>
+                        <span class="detail-value">{{ weather.visibility }} km</span>
+                    </div>
+                </div>
+
+                <div class="detail-card light-detail">
+                    <div class="detail-content">
+                        <span class="detail-label">Sunrise</span>
+                        <span class="detail-value">{{ weather.sunrise }}</span>
+                    </div>
+                </div>
+
+                <div class="detail-card light-detail">
+                    <div class="detail-content">
+                        <span class="detail-label">Sunset</span>
+                        <span class="detail-value">{{ weather.sunset }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="weather-actions">
+                <a href="{% url 'weather_forecast' weather.city %}?unit={{ unit }}" class="btn btn-secondary light-btn">
+                    View 5-Day Forecast
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('weatherSearchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const city = document.getElementById('cityInput').value.trim();
+    if (!city) {
+        alert('Please enter a city name');
+        return;
+    }
+
+    const unit = document.getElementById('unitSelect').value;
+    const lang = document.getElementById('langSelect').value;
+    const simple = document.getElementById('simpleCheck').checked;
+    const includeWind = document.getElementById('windCheck').checked;
+
+    window.location.href = `/weather/city/${encodeURIComponent(city)}/?unit=${unit}&lang=${lang}&simple=${simple}&include_wind=${includeWind}`;
+});
+</script>
+{% endblock %}

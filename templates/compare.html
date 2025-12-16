@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Compare Cities{% endblock %}
+
+{% block content %}
+<div class="container compare-container light-section">
+    <div class="compare-header glass-header">
+        <a href="{% url 'weather_search' %}" class="back-link">
+            <span>←</span> Back to Search
+        </a>
+        <h1 class="page-title">Compare Weather</h1>
+        <p class="page-subtitle">Compare weather conditions between two cities</p>
+    </div>
+
+    <form id="compareForm" class="compare-form glass-form">
+        <div class="compare-inputs">
+            <input
+                type="text"
+                id="city1Input"
+                placeholder="First city"
+                class="form-input light-input"
+                value="{{ city1 }}"
+                required
+            >
+            <span class="vs-text"></span>
+            <input
+                type="text"
+                id="city2Input"
+                placeholder="Second city"
+                class="form-input light-input"
+                value="{{ city2 }}"
+                required
+            >
+            <button type="submit" class="btn btn-primary light-btn">
+                Compare
+            </button>
+        </div>
+    </form>
+
+    {% if error %}
+    <div class="error-message glass-alert error-alert">
+        <span class="error-icon">!</span>
+        <p>{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if weather1 and weather2 %}
+    <div class="comparison-grid">
+        <!-- City 1 -->
+        <div class="weather-compare-card fade-in glass-card light-card">
+            <div class="compare-badge city1-badge light-badge">City 1</div>
+            <div class="weather-header">
+                <h2>{{ weather1.city }}, {{ weather1.country }}</h2>
+                <img
+                    src="http://openweathermap.org/img/wn/{{ weather1.icon }}@4x.png"
+                    alt="{{ weather1.description }}"
+                    class="weather-icon-img"
+                >
+            </div>
+
+            <div class="weather-main">
+                <div class="temperature-display">
+                    <span class="temperature">{{ weather1.temperature }}</span>
+                    <span class="temperature-unit">{{ unit_symbol }}</span>
+                </div>
+                <p class="weather-description">{{ weather1.description }}</p>
+            </div>
+
+            <div class="weather-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Humidity</span>
+                    <span class="stat-value">{{ weather1.humidity }}%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Wind</span>
+                    <span class="stat-value">{{ weather1.wind_speed }} m/s</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Pressure</span>
+                    <span class="stat-value">{{ weather1.pressure }} hPa</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- City 2 -->
+        <div class="weather-compare-card fade-in glass-card light-card" style="animation-delay: 200ms;">
+            <div class="compare-badge city2-badge light-badge">City 2</div>
+            <div class="weather-header">
+                <h2>{{ weather2.city }}, {{ weather2.country }}</h2>
+                <img
+                    src="http://openweathermap.org/img/wn/{{ weather2.icon }}@4x.png"
+                    alt="{{ weather2.description }}"
+                    class="weather-icon-img"
+                >
+            </div>
+
+            <div class="weather-main">
+                <div class="temperature-display">
+                    <span class="temperature">{{ weather2.temperature }}</span>
+                    <span class="temperature-unit">{{ unit_symbol }}</span>
+                </div>
+                <p class="weather-description">{{ weather2.description }}</p>
+            </div>
+
+            <div class="weather-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Humidity</span>
+                    <span class="stat-value">{{ weather2.humidity }}%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Wind</span>
+                    <span class="stat-value">{{ weather2.wind_speed }} m/s</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Pressure</span>
+                    <span class="stat-value">{{ weather2.pressure }} hPa</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Summary -->
+    <div class="comparison-summary fade-in glass-card light-summary" style="animation-delay: 400ms;">
+        <h3>Comparison Summary</h3>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span class="summary-label">Temperature Difference</span>
+                <span class="summary-value">{{ weather1.temperature|add:0|add:weather2.temperature|add:0|floatformat:1|slice:":-2" }}{{ unit_symbol }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Warmer City</span>
+                <span class="summary-value">
+                    {% if weather1.temperature > weather2.temperature %}
+                        {{ weather1.city }}
+                    {% else %}
+                        {{ weather2.city }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Humidity Difference</span>
+                <span class="summary-value">{{ weather1.humidity|add:0|add:weather2.humidity|add:0 }}%</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('compareForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const city1 = document.getElementById('city1Input').value.trim();
+    const city2 = document.getElementById('city2Input').value.trim();
+
+    if (!city1 || !city2) {
+        alert('Please enter both city names');
+        return;
+    }
+
+    window.location.href = `/weather/compare/${encodeURIComponent(city1)}/${encodeURIComponent(city2)}/`;
+});
+</script>
+{% endblock %}
